@@ -81,6 +81,69 @@ public class MainForm extends JFrame {
         searchButton.setBackground(new Color(188, 211, 105));
         panel1.add(searchButton);
 
+
+        JMenuItem view = new JMenuItem("View Slots");
+        JMenuItem add = new JMenuItem("Add Slot");
+        JMenuItem remove = new JMenuItem("Remove Slot");
+        JMenuItem exit = new JMenuItem("Exit");
+
+        JMenu files = new JMenu("File");
+        JMenu edit = new JMenu("Edit");
+        JMenu help = new JMenu("Help");
+
+
+        files.add(view);
+        edit.add(add);
+        edit.add(remove);
+        help.add(exit);
+
+// Menü çubuğu
+        JMenuBar menuBar = new JMenuBar();
+        menuBar.add(files);
+        menuBar.add(edit);
+        menuBar.add(help);
+
+
+        JToolBar toolBar = new JToolBar();
+        toolBar.setBackground(new Color(188, 211, 105));
+        menuBar.setBackground(new Color(188, 211, 105));
+
+        add.addActionListener(e -> {
+            String plate = plateField.getText().trim();
+            if (!plate.isEmpty()) {
+                vehicleList.add(plate);
+                savePlateToFile(plate);
+                plateField.setText("");
+            }
+        });
+
+        remove.addActionListener(e -> {
+            String plate = plateField.getText().trim();
+            if (plate.isEmpty()) {
+                return;
+            }
+            boolean removed = removePlateFromFile(plate);
+            if (removed) {
+                vehicleList = readPlatesFromFile();
+            }
+        });
+
+        view.addActionListener(e -> {
+            ArrayList<String> list = readPlatesFromFile();
+            showVehicleList(list);
+        });
+
+
+        exit.addActionListener(e -> {
+            System.exit(0);
+        });
+
+
+        panel1.setLayout(new BorderLayout());
+        panel1.add(menuBar, BorderLayout.NORTH);
+        panel1.add(toolBar, BorderLayout.SOUTH);
+
+
         vehicleList = readPlatesFromFile();
 
         Timer clockTimer = new Timer(1000, e -> {
