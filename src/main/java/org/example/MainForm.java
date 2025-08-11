@@ -2,7 +2,11 @@ package org.example;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.io.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class MainForm extends JFrame {
@@ -81,6 +85,12 @@ public class MainForm extends JFrame {
         searchButton.setBackground(new Color(188, 211, 105));
         panel1.add(searchButton);
 
+
+        JLabel eventLabel = new JLabel("");
+        eventLabel.setBounds(45, 350, 500, 30);
+        eventLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        eventLabel.setForeground(Color.BLACK);
+        panel1.add(eventLabel);
         vehicleList = readPlatesFromFile();
 
         Timer clockTimer = new Timer(1000, e -> {
@@ -92,12 +102,19 @@ public class MainForm extends JFrame {
 
         addVehicle.addActionListener(e -> {
             String plate = plateField.getText().trim();
-            if (!plate.isEmpty()) {
-                vehicleList.add(plate);
-                savePlateToFile(plate);
-                plateField.setText("");
+
+            if (  !plate.isEmpty()) {
+                LocalDate today = LocalDate.now();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+                String formattedDate = today.format(formatter);
+                vehicleList.add( " - " + plate + " - " + formattedDate);
+                eventLabel.setText("Araç eklendi: "  + " - " + plate + " - " + formattedDate);
+
+            } else {
+                eventLabel.setText("Lütfen tüm alanları doldurun.");
             }
         });
+
 
         removeVehicle.addActionListener(e -> {
             String plate = plateField.getText().trim();
@@ -116,6 +133,20 @@ public class MainForm extends JFrame {
         });
 
         searchButton.addActionListener(e -> openSearchWindow());
+        SearchPanel searchPanel = new SearchPanel(vehicleList);
+        searchPanel.setBounds(20, 400, 750, 150);
+        panel1.add(searchPanel);
+
+        int shortcutKey = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        this.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_S, shortcutKey), "saveAction");
+
+        this.getRootPane().getActionMap().put("saveAction", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                searchPanel.saveToFile();
+            }
+        });
 
         setVisible(true);
     }
